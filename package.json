@@ -1,0 +1,28 @@
+{
+  "name": "rag-chatbot",
+  "version": "1.0.0",
+  "description": "RAG chatbot with tool calling, wrapped as MCP server",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "migrate": "tsx scripts/migrate.ts",
+    "ingest": "tsx scripts/ingest.ts",
+    "chat": "tsx src/chat/chat.ts",
+    "mcp": "tsx src/mcp/server.ts"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "zod": "^3.23.0",
+    "pdf-parse": "^1.1.1",
+    "pg": "^8.13.0",
+    "pgvector": "^0.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.6",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,36 @@
+---
+description: RAG chatbot + MCP server — conventions and when to use RAG/MCP tools
+globs:
+  - "src/**/*.ts"
+  - "scripts/**/*.ts"
+alwaysApply: false
+---
+
+# RAG Chatbot & MCP Project
+
+## Tech stack
+- **Runtime**: Node.js + TypeScript (ESM), run with `tsx`
+- **LLM**: Google Gemini `gemini-2.5-flash-lite` for chat
+- **Embeddings**: Google `gemini-embedding-001` (768 dims)
+- **Vector store**: PostgreSQL + pgvector; table `documents` with HNSW index
+
+## Conventions
+- Use TypeScript strict mode; prefer `node:` imports (`node:fs/promises`, `node:path`).
+- Handle errors explicitly; avoid swallowing in catch blocks.
+- Env: `GOOGLE_API_KEY`, `DATABASE_URL` (e.g. `postgresql://postgres:postgres@localhost:5432/ragdb`).
+
+## File roles
+- **`src/loaders/loader.ts`**: Document loaders (MD, TXT, PDF, code); use when changing ingest sources.
+- **`src/embeddings/embed.ts`**: Chunking (512 tokens, 64 overlap), embedding, pgvector insert; use when tuning chunk size or batch size.
+- **`src/retrieval/retriever.ts`**: Query embedding + top-K cosine similarity; use when changing retrieval.
+- **`src/tools/tools.ts`**: Tool declarations and handlers (`read_file`, `search_docs`, `get_current_date`); include when editing chat or MCP tool behavior.
+- **`src/chat/chat.ts`**: CLI RAG chat loop + ReAct tool loop; uses retriever + Gemini with tools.
+- **`src/mcp/server.ts`**: MCP server exposing RAG tools and `docs://list` resource; stdio transport for Cursor.
+
+## MCP server (rag-docs)
+When working on features that involve Cursor or the MCP integration:
+- **Tools**: `search_docs(query)`, `read_file(path)`, `get_current_date()`.
+- **Resource**: `docs://list` — lists ingested document sources.
+- Register in Cursor: add to `~/.cursor/mcp.json` (or Cursor MCP settings) with command `npx tsx src/mcp/server.ts` (or `npm run mcp`) and cwd set to this project.
+
+Use `search_docs` when the user asks about ingested docs; use `read_file` for project files; use `get_current_date` for date/time questions.
